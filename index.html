@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>پنبه نخ تبریز</title>
+<meta name="description" content="پنبه نخ تبریز؛ خرید و فروش انواع نخ. برای اطلاع از موجودی و قیمت روز تماس بگیرید.">
+<meta name="claude:search" content="سایت معرفی پنبه نخ تبریز برای خرید و فروش نخ. محصولات، درباره ما و تماس برای استعلام قیمت. طراحی کلاسیک فارسی.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Markazi+Text:wght@500;700&family=Vazirmatn:wght@300;400;600&display=swap">
+<style>
+/* سربرگ تجارت‌خانه: راست‌چین، خط‌های نازک، یک نوار تاروپود */
+:root{--paper:#f6f3ec;--ink:#1c2230;--muted:#5f6370;--navy:#14233d;--brass:#8a6a32;--line:#d8d0bf}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:300 16px/2.1 Vazirmatn,Tahoma,sans-serif}
+.in{max-width:920px;margin:auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.weave{height:7px;background:repeating-linear-gradient(90deg,var(--navy) 0 14px,var(--paper) 14px 17px,var(--brass) 17px 20px,var(--paper) 20px 23px)}
+h1,h2,h3,.brand{font-family:"Markazi Text",Vazirmatn,serif;font-weight:500;line-height:1.3;margin:0}
+a{color:inherit}a:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+header .in{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 24px;padding-block:18px;border-bottom:1px solid var(--line)}
+.brand{font-size:30px;font-weight:700;color:var(--navy)}
+nav{display:flex;gap:22px}nav a{font-size:14px;text-decoration:none;color:var(--muted)}nav a:hover{color:var(--brass)}
+.hero{padding-block:64px 56px}
+.hero h1{font-size:clamp(42px,10vw,76px);color:var(--navy);max-width:9em}
+.hero p{margin:14px 0 24px;color:var(--muted);max-width:30em}
+.cta{font-weight:600;color:var(--brass);text-underline-offset:8px}
+.row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px 32px;padding-block:44px;border-top:1px solid var(--line)}
+h2{font-size:32px;color:var(--navy)}
+.row p{margin:0 0 10px}
+.product{padding-block:0 18px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.product:last-child{border:0;margin:0;padding:0}
+.product h3{font-size:27px}.product p{margin:4px 0;color:var(--muted)}.price{font-size:13px;color:var(--brass)}
+.contact{background:var(--navy);color:#eee9dd;padding-block:48px;margin-top:20px}
+.contact h2{color:#eee9dd}
+#phone{display:block;width:fit-content;font:500 34px "Markazi Text",Vazirmatn,serif;color:#d9bd83;user-select:all}
+footer .in{padding-block:18px;font-size:12px;color:var(--muted)}
+@media(max-width:620px){.row{grid-template-columns:1fr}.hero{padding-block:44px 40px}}
+</style>
+</head>
+<body>
+<div class="weave"></div>
+<header><div class="in"><div class="brand">پنبه نخ تبریز</div><nav><a href="#products">محصولات</a><a href="#about">درباره ما</a><a href="#contact">تماس</a></nav></div></header>
+<main class="in">
+<div class="hero"><h1>نخ، از بازار بزرگ تبریز</h1><p>خرید و فروش انواع نخ. برای قیمت روز و موجودی تماس بگیرید.</p><a class="cta" href="#contact">تماس با ما</a></div>
+<section class="row" id="products"><h2>محصولات</h2><div id="productList"><article class="product"><p>فهرست نخ‌ها به‌زودی اینجا قرار می‌گیرد.</p></article></div></section>
+<section class="row" id="about"><h2>درباره ما</h2><div><p>پنبه نخ تبریز در زمینه خرید و فروش نخ فعالیت می‌کند.</p><p>این شرکت در تبریز، در بازار بزرگ تبریز واقع شده است.</p><p>این شرکت به مدیرعاملی حسین طایب و ادمینی امیررضا طایب فعالیت می‌کند.</p></div></section>
+</main>
+<div class="contact" id="contact"><div class="in"><h2>تماس با ما</h2><p>قیمت‌ها تغییر می‌کنند، برای همین تلفنی اعلام می‌شوند.</p><strong id="phone" dir="ltr">به‌زودی</strong></div></div>
+<footer><div class="in">© پنبه نخ تبریز</div></footer>
+<script>
+// فقط این دو قسمت را ویرایش کنید
+const PHONE = ""; // مثال: "021-00000000"
+const PRODUCTS = [
+  // { name: "نخ پنبه", desc: "توضیح کوتاه" },
+];
+if (PHONE) document.getElementById('phone').textContent = PHONE;
+if (PRODUCTS.length) {
+  const list = document.getElementById('productList');
+  list.textContent = '';
+  for (const p of PRODUCTS) {
+    const el = document.createElement('article'); el.className = 'product';
+    for (const [tag, cls, text] of [['h3','',p.name],['p','',p.desc || 'برای دریافت اطلاعات بیشتر تماس بگیرید.'],['div','price','برای قیمت روز تماس بگیرید']]) {
+      const n = document.createElement(tag); n.className = cls; n.textContent = text; el.append(n);
+    }
+    list.append(el);
+  }
+}
+</script>
+</body></html>
