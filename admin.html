@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>مدیریت نخ‌ها | پنبه نخ تبریز</title>
+<link rel="icon" href="/favicon.png">
+<style>
+body{margin:0 auto;max-width:520px;padding:24px 20px;background:#fffaf0;color:#1a2a55;font:17px/1.9 Tahoma,sans-serif}
+h1{font-size:24px}label{display:block;margin-top:14px;font-weight:700}
+input,textarea{box-sizing:border-box;width:100%;padding:12px;font:inherit;border:2px solid #e8dcc0;background:#fff;color:inherit}
+textarea{min-height:90px}
+button{margin-top:16px;padding:11px 26px;font:inherit;background:#0d1b3e;color:#fffaf0;border:2px solid #d4af37;cursor:pointer}
+button:disabled{opacity:.5}
+li{margin-bottom:8px}li button{margin:0 12px 0 0;padding:2px 14px;font-size:15px}
+#msg{font-weight:700;min-height:2em}
+</style>
+</head>
+<body>
+<h1>مدیریت نخ‌ها</h1>
+<form id="f">
+<input type="text" name="username" value="admin" autocomplete="username" hidden>
+<label for="key">رمز ادمین</label><input id="key" type="password" autocomplete="current-password" required>
+<button type="button" id="show">ورود و دیدن نخ‌ها</button>
+<label for="name">اسم نخ</label><input id="name" type="text">
+<label for="desc">توضیحات نخ</label><textarea id="desc"></textarea>
+<button type="submit">افزودن نخ</button>
+</form>
+<p id="msg" role="status"></p>
+<ul id="list"></ul>
+<details><summary style="cursor:pointer;font-weight:700">ساختن رمز دلخواه</summary>
+<form id="setup">
+<input type="text" name="username" value="admin" autocomplete="username" hidden>
+<label for="token">کلید گیت‌هاب (github_pat_)</label><input id="token" type="password" autocomplete="off" dir="ltr" required>
+<label for="p1">رمز دلخواه (حداقل ۱۴ حرف)</label><input id="p1" type="password" autocomplete="new-password" required>
+<label for="p2">تکرار رمز</label><input id="p2" type="password" autocomplete="new-password" required>
+<button type="submit">ذخیره رمز</button>
+<p id="msg2" role="status"></p>
+</form></details>
+<p><a href="/">بازگشت به سایت</a></p>
+<script>
+const API = 'https://api.github.com/repos/panbenakhtabriz/panbenakhtabriz.github.io/contents/products.txt';
+const $ = id => document.getElementById(id);
+const say = t => { $('msg').textContent = t; };
+
+// کلید گیت‌هاب با رمز دلخواه ادمین قفل می‌شود و در key.json می‌ماند
+const b64 = a => { let s = ''; for (const b of new Uint8Array(a)) s += String.fromCharCode(b); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function derive(pass, salt) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
+}
+async function unlock(input) {
+  if (input.startsWith('github_pat_')) return input;
+  const r = await fetch('key.json', {cache: 'no-store'});
+  if (!r.ok) throw new Error('هنوز رمز دلخواه ساخته نشده است.');
+  const j = await r.json();
+  try {
+    return new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(j.i)}, await derive(input, unb64(j.s)), unb64(j.d)));
+  } catch (e) { throw new Error('رمز اشتباه است. فقط ادمین می‌تواند نخ اضافه کند.'); }
+}
+async function call(options, url = API, given) {
+  const key = given || await unlock($('key').value);
+  if (!key) throw new Error('رمز را وارد کنید.');
+  return fetch(url, {cache: 'no-store', ...options, headers: {Authorization: 'Bearer ' + key, Accept: 'application/vnd.github+json'}});
+}
+function fail(status) {
+  if (status === 401) return new Error('رمز اشتباه است یا تاریخ آن تمام شده است.');
+  if (status === 403 || status === 404) return new Error('این رمز اجازه تغییر سایت را ندارد.');
+  return new Error('انجام نشد (خطای ' + status + '). دوباره امتحان کنید.');
+}
+async function load() {
+  const r = await call({});
+  if (r.status === 404) return {lines: [], sha: undefined};
+  if (!r.ok) throw fail(r.status);
+  const j = await r.json();
+  const bytes = Uint8Array.from(atob(j.content.replace(/\s/g, '')), c => c.charCodeAt(0));
+  return {lines: new TextDecoder().decode(bytes).split('\n').map(l => l.trim()).filter(Boolean), sha: j.sha};
+}
+async function save(lines, sha) {
+  let bin = '';
+  for (const b of new TextEncoder().encode(lines.join('\n') + '\n')) bin += String.fromCharCode(b);
+  const r = await call({method: 'PUT', body: JSON.stringify({message: 'update products', content: btoa(bin), sha})});
+  if (!r.ok) throw fail(r.status);
+}
+function draw(lines) {
+  $('list').textContent = '';
+  for (const line of lines.filter(l => !l.startsWith('#'))) {
+    const li = document.createElement('li'); li.textContent = line.split('|')[0].trim();
+    const del = document.createElement('button'); del.type = 'button'; del.textContent = 'حذف';
+    del.onclick = () => {
+      if (del.textContent === 'حذف') { del.textContent = 'مطمئنم، حذف شود'; return; }
+      run(async () => {
+        const d = await load(); const i = d.lines.indexOf(line);
+        if (i >= 0) { d.lines.splice(i, 1); await save(d.lines, d.sha); }
+        draw(d.lines); say('حذف شد.');
+      });
+    };
+    li.append(del); $('list').append(li);
+  }
+}
+async function run(job) {
+  const buttons = document.querySelectorAll('button'); buttons.forEach(b => b.disabled = true);
+  say('کمی صبر کنید…');
+  try { await job(); }
+  catch (e) { say(e instanceof TypeError ? 'اینترنت وصل نیست یا گیت‌هاب در دسترس نیست.' : e.message); }
+  document.querySelectorAll('button').forEach(b => b.disabled = false);
+}
+$('show').onclick = () => run(async () => { const d = await load(); draw(d.lines); say('وارد شدید.'); });
+$('f').onsubmit = e => {
+  e.preventDefault();
+  const name = $('name').value.replace(/[|\n]/g, ' ').replace(/^[#\s]+/, '').trim();
+  const desc = $('desc').value.replace(/\s*\n\s*/g, ' ').trim();
+  if (!name) { say('اسم نخ را بنویسید.'); return; }
+  run(async () => {
+    const d = await load(); d.lines.push(name + ' | ' + desc); await save(d.lines, d.sha);
+    draw(d.lines); $('name').value = $('desc').value = '';
+    say('اضافه شد. یکی دو دقیقه بعد روی سایت دیده می‌شود.');
+  });
+};
+$('setup').onsubmit = async e => {
+  e.preventDefault();
+  const say2 = t => { $('msg2').textContent = t; };
+  const token = $('token').value.trim(), pass = $('p1').value;
+  if (!token.startsWith('github_pat_')) return say2('کلید باید با github_pat_ شروع شود.');
+  if (pass.length < 14 || /^[0-9۰-۹]+$/.test(pass)) return say2('رمز باید حداقل ۱۴ حرف باشد و فقط عدد نباشد.');
+  if (pass !== $('p2').value) return say2('دو رمز یکی نیستند.');
+  say2('کمی صبر کنید…');
+  try {
+    const url = API.replace('products.txt', 'key.json');
+    const old = await call({}, url, token);
+    if (!old.ok && old.status !== 404) throw fail(old.status);
+    const sha = old.ok ? (await old.json()).sha : undefined;
+    const s = crypto.getRandomValues(new Uint8Array(16)), i = crypto.getRandomValues(new Uint8Array(12));
+    const d = await crypto.subtle.encrypt({name: 'AES-GCM', iv: i}, await derive(pass, s), new TextEncoder().encode(token));
+    const w = await call({method: 'PUT', body: JSON.stringify({message: 'set password', content: btoa(JSON.stringify({s: b64(s), i: b64(i), d: b64(d)})), sha})}, url, token);
+    if (!w.ok) throw fail(w.status);
+    e.target.reset(); say2('رمز ذخیره شد ✅ دو سه دقیقه بعد کار می‌کند.');
+  } catch (err) { say2(err instanceof TypeError ? 'اینترنت وصل نیست یا گیت‌هاب در دسترس نیست.' : err.message); }
+};
+</script>
+</body></html>
